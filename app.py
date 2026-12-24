@@ -8,7 +8,7 @@ app = Flask(__name__)
 
 @app.get("/")
 def home():
-    return jsonify({"status": "ok", "endpoint": "/resolve?url=..."})
+    return jsonify({"status": "ok", "endpoints": ["/resolve", "/api/resolve"]})
 
 
 async def _run(target_url: str):
@@ -32,3 +32,4 @@ def resolve_endpoint():
     resp = jsonify(data)
     resp.headers["Access-Control-Allow-Origin"] = "*"
     return resp
+
