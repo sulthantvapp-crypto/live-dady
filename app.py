@@ -6,6 +6,11 @@ from resolver import UA, extract_playable, resolve_chain
 app = Flask(__name__)
 
 
+@app.get("/")
+def home():
+    return jsonify({"status": "ok", "endpoint": "/resolve?url=..."})
+
+
 async def _run(target_url: str):
     async with httpx.AsyncClient(follow_redirects=True, timeout=15) as client:
         async def fetch_html(url: str, referer: str) -> str:
