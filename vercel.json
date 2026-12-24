@@ -3,9 +3,5 @@
     "app.py": {
       "maxDuration": 30
     }
-  },
-  "rewrites": [
-    { "source": "/resolve", "destination": "/app.py" },
-    { "source": "/api/resolve", "destination": "/app.py" }
-  ]
+  }
 }
