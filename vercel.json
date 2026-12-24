@@ -1,1 +1,11 @@
+{
+  "functions": {
+    "api/resolve.py": {
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    { "source": "/resolve", "destination": "/api/resolve" }
+  ]
+}
 
