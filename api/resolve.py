@@ -1,11 +1,9 @@
-
 import asyncio
-import json
-from http.server import BaseHTTPRequestHandler
-from urllib.parse import parse_qs, urlparse
-
 import httpx
+from flask import Flask, jsonify, request
 from resolver import UA, extract_playable, resolve_chain
+
+app = Flask(__name__)
 
 
 async def _run(target_url: str):
@@ -19,20 +17,13 @@ async def _run(target_url: str):
         return {"final_url": final_url, "result": extract_playable(final_html, final_url)}
 
 
-class handler(BaseHTTPRequestHandler):
-    def do_GET(self):
-        url = (parse_qs(urlparse(self.path).query).get("url") or [""])[0].strip()
-        if not url.startswith(("http://", "https://")):
-            self.send_response(400)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.end_headers()
-            self.wfile.write(b'{"error":"invalid url"}')
-            return
-
-        data = asyncio.run(_run(url))
-        body = json.dumps(data, ensure_ascii=False).encode("utf-8")
-        self.send_response(200)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.end_headers()
-        self.wfile.write(body)
+@app.get("/api/resolve")
+@app.get("/resolve")
+def resolve_endpoint():
+    target_url = (request.args.get("url") or "").strip()
+    if not target_url.startswith(("http://", "https://")):
+        return jsonify({"error": "invalid url"}), 400
+    data = asyncio.run(_run(target_url))
+    resp = jsonify(data)
+    resp.headers["Access-Control-Allow-Origin"] = "*"
+    return resp
